@@ -34,6 +34,9 @@ Settings (text, opacity, size, color, author, source, output folder) are remembe
 | 5 | Done | "All 3 images signed", list of output names, Open output folder, Back to editor, Sign more images. | A button is clicked. |
 | 6 | Done with errors | "2 signed, 1 failed", the failed row shows the error. Same buttons as 5. | A button is clicked. |
 
+Screens 5 and 6 end with a credit line at the bottom: "Created by gusdecool at
+https://github.com/gusdecool/image-signature" (the link opens in the default browser).
+
 Unsupported files (for example `.webp`) show "Not supported" in the list, have no preview, and are not counted in
 the Sign button.
 

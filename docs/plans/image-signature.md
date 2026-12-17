@@ -33,6 +33,7 @@ Work happens on branch `feat/app`, one commit per task; each commit ticks its ow
 ### Task 7: Signing run and result screens
 - [ ] Background worker, progress, Cancel
 - [ ] Done and done-with-errors screens, Open output folder
+- [ ] Credit line on both result screens: "Created by gusdecool at https://github.com/gusdecool/image-signature" (clickable link)
 
 ### Task 8: Release
 - [ ] `make release` builds macOS, Windows and Linux with `fyne-cross` into `dist/`
