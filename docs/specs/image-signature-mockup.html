@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>image-signature mockup</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#d9dce1;display:flex;justify-content:center;padding:24px}
+.win{width:900px;height:600px;background:#f5f6f8;border-radius:10px;box-shadow:0 8px 30px #0004;display:flex;flex-direction:column;overflow:hidden}
+.bar{background:#e8e9ec;padding:8px 12px;font-weight:600;border-bottom:1px solid #ccc}
+.main{flex:1;display:flex;min-height:0}
+.left{width:300px;border-right:1px solid #ccc;padding:10px;display:flex;flex-direction:column;gap:8px}
+.drop{border:2px dashed #8a93a3;border-radius:8px;padding:14px;text-align:center;color:#555}
+.list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.row{display:flex;align-items:center;gap:8px;padding:5px;border-radius:6px;background:#fff;border:1px solid #ddd;cursor:pointer}
+.row.sel{border-color:#3b82f6;background:#eaf2ff}.th{width:36px;height:28px;border-radius:3px}
+.row span.n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st{font-size:12px;color:#666}.err{color:#b91c1c}
+.right{flex:1;padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0}
+canvas{width:100%;height:270px;background:#222;border-radius:8px;object-fit:contain}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+fieldset{border:1px solid #ccc;border-radius:8px;margin:0;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+legend{font-weight:600;padding:0 4px}label{display:flex;align-items:center;gap:8px}label b{width:64px;font-weight:400;color:#444}
+input[type=text]{flex:1;padding:4px 6px;border:1px solid #bbb;border-radius:4px}input[type=range]{flex:1}
+.foot{border-top:1px solid #ccc;padding:10px 12px;display:flex;align-items:center;gap:10px;background:#ececef}
+.prog{flex:1;height:10px;background:#d3d6dc;border-radius:5px}.prog i{display:block;width:40%;height:100%;background:#3b82f6;border-radius:5px}
+button{padding:6px 12px;border:1px solid #aaa;border-radius:6px;background:#fff}button.pri{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:600}
+</style></head><body><div class="win">
+<div class="bar">image-signature</div>
+<div class="main">
+ <div class="left"><div class="drop">Drop images or folders here<br>or click to add</div>
+  <div class="list" id="list"></div><button>Clear all</button></div>
+ <div class="right"><canvas id="c" width="1200" height="800"></canvas>
+  <div class="grid">
+   <fieldset><legend>Signature</legend>
+    <label><b>Text</b><input type="text" id="t" value="© Jane Doe"></label>
+    <label><b>Opacity</b><input type="range" id="o" min="5" max="100" value="40"><span id="ov">40%</span></label>
+    <label><b>Size</b><input type="range" id="s" min="2" max="20" value="8"><span id="sv">8%</span></label>
+    <label><b>Color</b><select id="col"><option>White</option><option>Black</option></select></label></fieldset>
+   <fieldset><legend>Metadata (optional)</legend>
+    <label><b>Author</b><input type="text" value="Jane Doe"></label>
+    <label><b>Source URL</b><input type="text" value="https://example.com/jane"></label>
+    <small>Saved as XMP in every file.</small></fieldset></div></div></div>
+<div class="foot"><span>Output: <code>~/Pictures/signed</code></span><button>Choose…</button>
+ <div class="prog"><i></i></div><button class="pri">Sign 3 images</button></div></div>
+<script>
+const imgs=[["beach.jpg","Ready","#f59e0b,#38bdf8"],["market.png","Signed","#10b981,#065f46"],["notes.webp","Not supported","#999,#999"]];
+let sel=0;const L=document.getElementById("list");
+function list(){L.innerHTML="";imgs.forEach((m,i)=>{const r=document.createElement("div");r.className="row"+(i==sel?" sel":"");
+r.innerHTML=`<div class="th" style="background:linear-gradient(135deg,${m[2]})"></div><span class="n">${m[0]}</span><span class="st ${m[1]=="Not supported"?"err":""}">${m[1]}</span>`;
+r.onclick=()=>{sel=i;list();draw()};L.appendChild(r)})}
+function draw(){const c=document.getElementById("c"),x=c.getContext("2d"),W=c.width,H=c.height;
+const g=x.createLinearGradient(0,0,W,H),cs=imgs[sel][2].split(",");g.addColorStop(0,cs[0]);g.addColorStop(1,cs[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+const o=+O.value/100,sz=+S.value/100*W;x.save();x.globalAlpha=o;x.fillStyle=COL.value=="White"?"#fff":"#000";
+x.font=`bold ${sz}px sans-serif`;x.textAlign="center";x.textBaseline="middle";x.translate(W/2,H/2);x.rotate(-Math.PI/6);x.fillText(T.value,0,0);x.restore();
+OV.textContent=O.value+"%";SV.textContent=S.value+"%"}
+const T=document.getElementById("t"),O=document.getElementById("o"),S=document.getElementById("s"),COL=document.getElementById("col"),OV=document.getElementById("ov"),SV=document.getElementById("sv");
+[T,O,S,COL].forEach(e=>e.oninput=draw);list();draw();
+</script></body></html>

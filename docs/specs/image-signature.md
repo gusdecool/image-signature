@@ -1,0 +1,43 @@
+# image-signature: design
+
+Mockup (open in a browser): `docs/specs/image-signature-mockup.html`
+
+A desktop app (macOS, Windows, Linux, Go and Fyne) that stamps a centered diagonal text signature on many images
+and writes source information into each file's metadata. First release is text only.
+
+## Window layout (one window, about 900 x 600)
+
+| Area | Content |
+|---|---|
+| Left: image list | Drop zone ("Drop images here or click to add"). After a drop, a list of rows: thumbnail, file name, status (Ready, Signed, Error). Row remove button. "Clear all" button. |
+| Right top: live preview | The selected image with the signature drawn as it will be saved. Updates on every control change. |
+| Right middle: signature | Text field (default `© <your name>`), Opacity slider 5-100% (default 40%), Size slider 2-20% of image width (default 8%), Color (White or Black). |
+| Right middle: metadata | Author, Source URL. Both optional. Written into every output file. |
+| Bottom bar | Output folder (Choose button), progress bar, **Sign N images** button. |
+
+Settings (text, opacity, size, color, author, source, output folder) are remembered between runs with Fyne preferences.
+
+## Behavior
+
+- Accepted input: JPEG and PNG (`.jpg`, `.jpeg`, `.png`), by drag and drop onto the window, a folder drop (images
+  inside, not recursive) or the Add button. Other files are skipped and listed as "Not supported".
+- The signature is one line of text, centered, rotated -30 degrees (rising to the right), drawn over the original
+  pixels with the chosen opacity. Size is a percentage of the image width, so every image gets the same look.
+- Output: a copy named `<name>-signed.<ext>` in the output folder. The default output folder is `signed/` next to
+  the first image. The original is never changed. An existing output file is not overwritten; the app adds
+  ` (2)`, ` (3)`.
+- Metadata (only when a value is filled in): XMP with `dc:creator` (Author), `dc:source` (Source URL) and
+  `dc:rights` (the signature text). JPEG gets an XMP APP1 segment, PNG gets an `iTXt` chunk. Existing EXIF is kept.
+- Signing runs in the background, one image at a time, with a progress bar. A failed image shows its error in its
+  row and does not stop the rest.
+- Large images are processed at full size. JPEG output quality is 92.
+
+## Not in the first release
+
+Image logos, tiled mode, other angles or fonts, WebP/HEIC input, recursive folders, invisible watermarks.
+
+## Notes
+
+- Social platforms strip metadata on upload, so the visible text is the real protection; the metadata helps for
+  files sent directly and for proving ownership from the originals.
+- Mockup only; no application code is written until the owner approves this design.
