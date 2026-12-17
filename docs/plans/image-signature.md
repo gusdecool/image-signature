@@ -40,9 +40,9 @@ Work happens on branch `feat/app`, one commit per task; each commit ticks its ow
 - [x] README usage section
 
 ### Task 9: Update engine (`internal/version`, `internal/update`)
-- [ ] `internal/version.Version` (default `dev`, set by ldflags), semver compare, 24 hour check throttle
-- [ ] Check GitHub latest release (ignore prereleases and drafts), apply the update with checksum validation, restart helper
-- [ ] Unit tests with a mocked release source, no live GitHub calls
+- [x] `internal/version.Version` (default `dev`, set by ldflags), semver compare, 24 hour check throttle
+- [x] Check GitHub latest release (ignore prereleases and drafts), apply the update with checksum validation, restart helper
+- [x] Unit tests with a mocked release source, no live GitHub calls
 
 ### Task 10: Update in the UI
 - [ ] Banner "Version X is available" with Update now and Later, progress text, Restart now, error line with release link

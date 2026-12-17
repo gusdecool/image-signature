@@ -24,7 +24,9 @@ func newPublicGitHubSource() (*publicGitHubSource, error) {
 }
 
 // ListReleases returns the latest stable public release, if one exists.
-func (s *publicGitHubSource) ListReleases(ctx context.Context, repo selfupdate.Repository) ([]selfupdate.SourceRelease, error) {
+func (s *publicGitHubSource) ListReleases(
+	ctx context.Context, repo selfupdate.Repository,
+) ([]selfupdate.SourceRelease, error) {
 	owner, name, err := repo.GetSlug()
 	if err != nil {
 		return nil, err
@@ -40,7 +42,9 @@ func (s *publicGitHubSource) ListReleases(ctx context.Context, repo selfupdate.R
 }
 
 // DownloadReleaseAsset downloads a public release asset.
-func (s *publicGitHubSource) DownloadReleaseAsset(ctx context.Context, rel *selfupdate.Release, id int64) (io.ReadCloser, error) {
+func (s *publicGitHubSource) DownloadReleaseAsset(
+	ctx context.Context, rel *selfupdate.Release, id int64,
+) (io.ReadCloser, error) {
 	if rel == nil {
 		return nil, errors.New("missing release")
 	}
