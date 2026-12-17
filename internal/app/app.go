@@ -360,12 +360,20 @@ func signatureBlank(text string) bool {
 	return strings.TrimSpace(text) == ""
 }
 
-// setContent places the update strip and footer around the current screen.
-func (ap *App) setContent(body fyne.CanvasObject) {
+// updateControls builds the manual check button and current version label.
+func (ap *App) updateControls() fyne.CanvasObject {
 	check := widget.NewButton("Check for updates", func() { go ap.checkUpdates(true) })
 	check.Importance = widget.LowImportance
 	label := canvas.NewText(ap.currentVersion, colorMuted)
 	label.TextSize = 12
-	footer := container.NewHBox(check, label)
+	return container.NewHBox(check, label)
+}
+
+// setContent places the update strip and, outside the editor, the update controls around the screen.
+func (ap *App) setContent(body fyne.CanvasObject) {
+	var footer fyne.CanvasObject
+	if ap.Screen() != "editor" {
+		footer = ap.updateControls()
+	}
 	ap.w.SetContent(container.NewBorder(ap.updateBanner, footer, nil, nil, body))
 }

@@ -30,7 +30,9 @@ func (ap *App) initUpdateUI() {
 	border := canvas.NewRectangle(color.NRGBA{R: 0xe6, G: 0xc8, B: 0x75, A: 0xff})
 	background := canvas.NewRectangle(color.NRGBA{R: 0xff, G: 0xf7, B: 0xe0, A: 0xff})
 	content := container.NewBorder(nil, nil, nil, container.NewHBox(ap.updateAction, ap.updateLater), ap.updateLabel)
-	ap.updateBanner = container.NewStack(border, container.NewPadded(container.NewStack(background, container.NewPadded(content))))
+	ap.updateBanner = container.NewStack(
+		border, container.NewPadded(container.NewStack(background, container.NewPadded(content))),
+	)
 	ap.updateBanner.Hide()
 }
 
@@ -107,14 +109,17 @@ func (ap *App) checkUpdates(manual bool) {
 // showUpdateAvailable offers to install or defer a release.
 func (ap *App) showUpdateAvailable(rel *update.Release) {
 	ap.updateRelease = rel
-	ap.banner(fmt.Sprintf("Version %s is available (you have %s).", rel.Version, ap.currentVersion), "Update now", func() { ap.applyUpdate(rel) }, true)
+	message := fmt.Sprintf("Version %s is available (you have %s).", rel.Version, ap.currentVersion)
+	ap.banner(message, "Update now", func() { ap.applyUpdate(rel) }, true)
 }
 
 // applyUpdate installs a release asynchronously and reports progress on the UI thread.
 func (ap *App) applyUpdate(rel *update.Release) {
 	ap.banner("Downloading...", "", nil, false)
 	go func() {
-		err := ap.updater.Apply(context.Background(), rel, func(msg string) { fyne.Do(func() { ap.banner(msg, "", nil, false) }) })
+		err := ap.updater.Apply(context.Background(), rel, func(msg string) {
+			fyne.Do(func() { ap.banner(msg, "", nil, false) })
+		})
 		fyne.Do(func() {
 			if err != nil {
 				ap.showUpdateError(err, rel)
