@@ -45,28 +45,29 @@ Fyne needs a C compiler (cgo).
 
 ## Release
 
-Releases are built locally only; GitHub Actions is off and there is no workflow. You need Go, a C compiler, Docker,
-and the release tools on your `PATH`:
+Releases are cut by pushing a tag. Pushing a `vX.Y.Z` tag runs the GitHub Actions release workflow, which builds the
+macOS, Windows and Linux packages, writes `SHA256SUMS`, and creates the GitHub release:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow builds and attaches these assets:
+
+- `image-signature-<version>-darwin-arm64.zip`
+- `image-signature-<version>-darwin-amd64.zip`
+- `image-signature-<version>-windows-amd64.zip`
+- `image-signature-<version>-linux-amd64.zip`
+- `SHA256SUMS`
+
+The local `make release` is the fallback for a Mac with Go, a C compiler and the `fyne` CLI. It builds the two Darwin
+zips and `SHA256SUMS` under `dist/<version>/`, with the same version stamping and zip names as the workflow:
 
 ```sh
 make install-release-tools
-```
-
-That installs the `fyne` and `fyne-cross` CLIs into `$(go env GOPATH)/bin`. Then build a version:
-
-```sh
 make release VERSION=v0.1.0
 ```
-
-The Windows and Linux builds use `fyne-cross` in Docker. On macOS the Darwin app is built natively with
-`fyne package -os darwin` for both Intel and Apple Silicon. Results are zipped under `dist/<version>/`:
-
-- `image-signature-<version>-darwin-amd64.zip`
-- `image-signature-<version>-darwin-arm64.zip`
-- `image-signature-<version>-windows-amd64.zip`
-- `image-signature-<version>-linux-amd64.zip`
-
-Upload those zips to the GitHub Releases page by hand.
 
 ## License
 
