@@ -226,3 +226,15 @@ func TestPreferencesRestore(t *testing.T) {
 		t.Errorf("restored metadata = %+v, wrong", s)
 	}
 }
+
+// TestRowsRender checks list rows expose their contents to Fyne's renderer.
+func TestRowsRender(t *testing.T) {
+	row := newImageRow()
+	if len(row.CreateRenderer().Objects()) == 0 {
+		t.Fatal("image row has no rendered content")
+	}
+	signing := newSignRow()
+	if len(signing.CreateRenderer().Objects()) == 0 || signing.status.MinSize().Width == 0 {
+		t.Fatal("signing row must reserve space for its status")
+	}
+}

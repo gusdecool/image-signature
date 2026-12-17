@@ -59,6 +59,7 @@ func Run(a fyne.App, w fyne.Window) {
 // newApp wires the app around w, using signFn for signing runs, and shows the
 // first screen. Tests pass a fake signFn so runs never touch the disk.
 func newApp(a fyne.App, w fyne.Window, signFn SignFn) *App {
+	a.Settings().SetTheme(newAppTheme())
 	ap := &App{a: a, w: w, model: NewModel(signFn), prefs: a.Preferences()}
 	ap.model.SetOnChanged(ap.onModelChanged)
 	ap.loadSettings()
@@ -247,21 +248,6 @@ func (ap *App) chooseFiles() {
 		}
 	}, ap.w)
 	d.SetFilter(storage.NewExtensionFileFilter([]string{".jpg", ".jpeg", ".png"}))
-	d.Show()
-}
-
-// chooseFolder opens the native folder dialog to add all images inside it.
-func (ap *App) chooseFolder() {
-	d := dialog.NewFolderOpen(func(lu fyne.ListableURI, err error) {
-		if err != nil {
-			fyne.LogError("open folder dialog", err)
-			return
-		}
-		if lu == nil {
-			return
-		}
-		ap.addPaths([]string{lu.Path()})
-	}, ap.w)
 	d.Show()
 }
 

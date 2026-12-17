@@ -73,11 +73,12 @@ type signingUI struct {
 
 // imageRow is one row in the editor's image list.
 type imageRow struct {
-	*fyne.Container
-	thumb  *canvas.Image
-	name   *widget.Label
-	status *canvas.Text
-	remove *widget.Button
+	widget.BaseWidget
+	content *fyne.Container
+	thumb   *canvas.Image
+	name    *widget.Label
+	status  *canvas.Text
+	remove  *widget.Button
 }
 
 // newImageRow builds an empty image row with a thumbnail, name, status and remove button.
@@ -93,8 +94,14 @@ func newImageRow() *imageRow {
 	r.name.Truncation = fyne.TextTruncateEllipsis
 	r.status.TextSize = 12
 	r.remove.Importance = widget.LowImportance
-	r.Container = container.NewBorder(nil, nil, r.thumb, r.remove, container.NewVBox(r.name, r.status))
+	r.content = container.NewBorder(nil, nil, r.thumb, r.remove, container.NewVBox(r.name, r.status))
+	r.ExtendBaseWidget(r)
 	return r
+}
+
+// CreateRenderer displays the row's contents inside the list.
+func (r *imageRow) CreateRenderer() fyne.WidgetRenderer {
+	return widget.NewSimpleRenderer(r.content)
 }
 
 // set populates the row from the given image.
@@ -115,21 +122,28 @@ func (r *imageRow) set(img *Image) {
 
 // signRow is one row in the signing screen's per-file status list.
 type signRow struct {
-	*fyne.Container
-	name   *widget.Label
-	status *canvas.Text
+	widget.BaseWidget
+	content *fyne.Container
+	name    *widget.Label
+	status  *canvas.Text
 }
 
 // newSignRow builds an empty signing status row.
 func newSignRow() *signRow {
 	r := &signRow{
 		name:   widget.NewLabel(""),
-		status: canvas.NewText("", colorMuted),
+		status: canvas.NewText("Signing…", colorMuted),
 	}
 	r.name.Truncation = fyne.TextTruncateEllipsis
 	r.status.TextSize = 12
-	r.Container = container.NewBorder(nil, nil, nil, r.status, r.name)
+	r.content = container.NewBorder(nil, nil, nil, r.status, r.name)
+	r.ExtendBaseWidget(r)
 	return r
+}
+
+// CreateRenderer displays the signing status inside the list.
+func (r *signRow) CreateRenderer() fyne.WidgetRenderer {
+	return widget.NewSimpleRenderer(r.content)
 }
 
 // set populates the row from the given image, using "Waiting" for ready files.
@@ -172,19 +186,12 @@ func signingLabel(s Status) string {
 
 // buildFirstScreen returns the full-window drop zone shown before any image is loaded.
 func (ap *App) buildFirstScreen() fyne.CanvasObject {
-	const dropText = "Drop your images here\n\nor click to choose files\n\nJPEG and PNG, or a whole folder."
-	drop := widget.NewButton(dropText, ap.chooseFiles)
-	drop.Alignment = widget.ButtonAlignCenter
-	drop.Importance = widget.LowImportance
-
-	addFolder := widget.NewButton("Add folder…", ap.chooseFolder)
-
-	return container.NewPadded(container.NewVBox(
-		layout.NewSpacer(),
-		drop,
-		container.NewHBox(layout.NewSpacer(), addFolder, layout.NewSpacer()),
-		layout.NewSpacer(),
-	))
+	drop := newDropZone(
+		"Drop your images here",
+		"or click to choose files • JPEG and PNG, or a whole folder.",
+		ap.chooseFiles,
+	)
+	return container.NewPadded(drop)
 }
 
 // buildEditor returns the editor screen and its live widget references.
@@ -212,7 +219,7 @@ func (ap *App) buildEditor() *editorUI {
 	ui.list.OnSelected = func(id widget.ListItemID) { ap.selectImage(id) }
 
 	clearBtn := widget.NewButton("Clear all", ap.clearAll)
-	left := container.NewBorder(nil, clearBtn, nil, nil, container.NewVBox(more, ui.list))
+	left := container.NewBorder(more, clearBtn, nil, nil, ui.list)
 
 	// Right panel: preview area and the two field groups.
 	ui.preview = canvas.NewImageFromImage(nil)
@@ -222,8 +229,10 @@ func (ap *App) buildEditor() *editorUI {
 	ui.previewMsg = canvas.NewText("", colorMuted)
 	ui.previewMsg.Alignment = fyne.TextAlignCenter
 	ui.previewMsg.TextSize = 18
+	previewBG := canvas.NewRectangle(color.NRGBA{R: 0x22, G: 0x22, B: 0x22, A: 0xff})
+	previewBG.CornerRadius = 8
 	previewBox := container.NewStack(
-		canvas.NewRectangle(color.NRGBA{R: 0x22, G: 0x22, B: 0x22, A: 0xff}),
+		previewBG,
 		ui.preview,
 		ui.previewMsg,
 	)
@@ -260,7 +269,7 @@ func (ap *App) buildEditor() *editorUI {
 	sourceEntry := widget.NewEntry()
 	sourceEntry.SetText(s.Source)
 
-	signature := widget.NewCard("Signature", "", widget.NewForm(
+	signature := newFieldset("Signature", widget.NewForm(
 		widget.NewFormItem("Text", container.NewVBox(ui.textEntry, ui.textHint)),
 		widget.NewFormItem("Opacity", container.NewBorder(nil, nil, nil, ui.opacityVal, ui.opacity)),
 		widget.NewFormItem("Size", container.NewBorder(nil, nil, nil, ui.sizeVal, ui.size)),
@@ -268,7 +277,7 @@ func (ap *App) buildEditor() *editorUI {
 		widget.NewFormItem("Color", colorSel),
 	))
 
-	metadata := widget.NewCard("Metadata (optional)", "", widget.NewForm(
+	metadata := newFieldset("Metadata (optional)", widget.NewForm(
 		widget.NewFormItem("Author", authorEntry),
 		widget.NewFormItem("Source URL", sourceEntry),
 	))
@@ -279,10 +288,15 @@ func (ap *App) buildEditor() *editorUI {
 	ui.outLabel = widget.NewLabel(s.OutputDir)
 	ui.outLabel.Truncation = fyne.TextTruncateEllipsis
 	chooseOut := widget.NewButton("Choose…", ap.chooseOutputDir)
-	ui.signBtn = widget.NewButton("", ap.startSigning)
+	ui.signBtn = widget.NewButton("Sign 999 images", ap.startSigning)
 	ui.signBtn.Importance = widget.HighImportance
-	outRow := container.NewBorder(nil, nil, nil, chooseOut, ui.outLabel)
-	footer := container.NewBorder(nil, nil, nil, ui.signBtn, outRow)
+	outRow := container.NewBorder(nil, nil, nil, chooseOut,
+		container.NewBorder(nil, nil, widget.NewLabel("Output:"), nil, ui.outLabel))
+	footerBody := container.NewBorder(nil, nil, nil, ui.signBtn, outRow)
+	footer := container.NewStack(
+		canvas.NewRectangle(colorPanel),
+		container.NewPadded(footerBody),
+	)
 
 	body := container.NewHSplit(left, right)
 	body.SetOffset(300.0 / 900.0)
@@ -344,7 +358,7 @@ func (ap *App) updateOutputLabel() {
 	if ap.editor == nil {
 		return
 	}
-	ap.editor.outLabel.SetText(ap.model.Settings().OutputDir)
+	ap.editor.outLabel.SetText(truncate(ap.model.Settings().OutputDir, 40))
 }
 
 // updateSignatureValidation shows the empty-text error and disables the sign button when appropriate.
@@ -538,6 +552,9 @@ func (ap *App) buildDone(res RunResult) fyne.CanvasObject {
 	}
 	list := container.NewVScroll(container.NewVBox(rows...))
 	list.SetMinSize(fyne.NewSize(520, 190))
+	listBG := canvas.NewRectangle(colorWhite)
+	listBG.CornerRadius = 8
+	listCard := container.NewStack(listBG, container.NewPadded(list))
 
 	openBtn := widget.NewButton("Open output folder", ap.openOutputFolder)
 	openBtn.Importance = widget.HighImportance
@@ -545,13 +562,15 @@ func (ap *App) buildDone(res RunResult) fyne.CanvasObject {
 	newBtn := widget.NewButton("Sign more images", ap.clearAll)
 	btns := container.NewHBox(openBtn, backBtn, newBtn)
 
-	note := widget.NewLabel(fmt.Sprintf("Saved in %s. Originals were not changed.", ap.model.Settings().OutputDir))
+	note := canvas.NewText(fmt.Sprintf("Saved in %s. Originals were not changed.",
+		truncate(ap.model.Settings().OutputDir, 40)), colorMuted)
+	note.TextSize = 12
 	note.Alignment = fyne.TextAlignCenter
 
 	return container.NewPadded(container.NewVBox(
 		layout.NewSpacer(),
 		container.NewCenter(title),
-		container.NewCenter(list),
+		container.NewCenter(listCard),
 		container.NewCenter(btns),
 		container.NewCenter(note),
 		layout.NewSpacer(),
