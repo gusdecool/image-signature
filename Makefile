@@ -53,12 +53,13 @@ release:
 		exit 1; \
 	fi
 	mkdir -p $(RELEASE_DIR)
-	set -e; for arch in amd64 arm64; do \
+	set -e; for arch in arm64 amd64; do \
+		if [ "$$arch" = "arm64" ]; then label=mac-apple-silicon; else label=mac-intel; fi; \
 		echo "Building darwin/$$arch"; \
 		GOARCH=$$arch CGO_ENABLED=1 go build -ldflags "$(LDFLAGS)" -o image-signature .; \
 		fyne package -os darwin -name image-signature -appID $(APP_ID) \
 			-appVersion $(APP_VERSION) --icon assets/icon.png --exe image-signature; \
-		zip -qry "$(RELEASE_DIR)/image-signature-$(VERSION)-darwin-$$arch.zip" \
+		zip -qry "$(RELEASE_DIR)/$$label-image-signature-$(VERSION).zip" \
 			image-signature.app; \
 		rm -rf image-signature.app image-signature; \
 	done
