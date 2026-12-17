@@ -50,9 +50,9 @@ Work happens on branch `feat/app`, one commit per task; each commit ticks its ow
 - [ ] Screens match the mockup state 7
 
 ### Task 11: Release and CI workflows
-- [ ] `.github/workflows/release.yml`: on tag `v*`, build macOS, Windows and Linux zips and `SHA256SUMS`, create the GitHub release
-- [ ] `.github/workflows/ci.yml`: `make check` and `make test` on pull requests and on main
-- [ ] Makefile: version ldflags and `SHA256SUMS` for the local `make release`; README and AGENTS.md say Actions is on
+- [x] `.github/workflows/release.yml`: on tag `v*`, build macOS, Windows and Linux zips and `SHA256SUMS`, create the GitHub release
+- [x] `.github/workflows/ci.yml`: `make check` and `make test` on pull requests and on main
+- [x] Makefile: version ldflags and `SHA256SUMS` for the local `make release`; README and AGENTS.md say Actions is on
 
 ### Task 12: App icon and `make app`
 - [x] Chosen icon (chibi notary, option 4) saved as `assets/icon.png`; other options removed from the repo
