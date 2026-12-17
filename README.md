@@ -23,10 +23,11 @@ metadata when images are uploaded, so the visible text on the image is the real 
 Download the zip for your operating system from the
 [Releases page](https://github.com/gusdecool/image-signature/releases), extract it, and run the app.
 
-- macOS: choose `darwin-arm64` for Apple Silicon or `darwin-amd64` for Intel. The app is not signed, so macOS may
-  block it on first launch. Right-click the app and choose **Open** to allow it.
-- Windows: extract the `windows-amd64` zip and run `image-signature.exe`.
-- Linux: extract the `linux-amd64` zip and run `image-signature`.
+- Mac with Apple Silicon (M1 or newer): `mac-apple-silicon-...zip`; Mac with an Intel chip: `mac-intel-...zip`
+  (Apple menu > About This Mac shows the chip). The app is not signed, so macOS may block it on first launch.
+  Right-click the app and choose **Open** to allow it.
+- Windows: `windows-...zip`; extract it and run `image-signature.exe`.
+- Linux: `linux-...zip`; extract it and run `image-signature`.
 
 ## Stack
 
@@ -55,10 +56,10 @@ git push origin v0.1.0
 
 The workflow builds and attaches these assets:
 
-- `image-signature-<version>-darwin-arm64.zip`
-- `image-signature-<version>-darwin-amd64.zip`
-- `image-signature-<version>-windows-amd64.zip`
-- `image-signature-<version>-linux-amd64.zip`
+- `mac-apple-silicon-image-signature-<tag>.zip`
+- `mac-intel-image-signature-<tag>.zip`
+- `windows-image-signature-<tag>.zip`
+- `linux-image-signature-<tag>.zip`
 - `SHA256SUMS`
 
 The local `make release` is the fallback for a Mac with Go, a C compiler and the `fyne` CLI. It builds the two Darwin
