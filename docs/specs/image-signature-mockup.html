@@ -3,6 +3,10 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#d9dce1;display:flex;justify-content:center;padding:24px}
 .win{width:900px;height:600px;background:#f5f6f8;border-radius:10px;box-shadow:0 8px 30px #0004;display:flex;flex-direction:column;overflow:hidden}
+.empty{position:absolute;inset:0;top:35px;background:#f5f6f8;display:flex;align-items:center;justify-content:center;z-index:2}
+.empty .big{width:calc(100% - 48px);height:calc(100% - 48px);border:3px dashed #8a93a3;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#444;font-size:22px;cursor:pointer;background:#eef0f4}
+.empty small{font-size:13px;color:#777}
+.win{position:relative}
 .bar{background:#e8e9ec;padding:8px 12px;font-weight:600;border-bottom:1px solid #ccc}
 .main{flex:1;display:flex;min-height:0}
 .left{width:300px;border-right:1px solid #ccc;padding:10px;display:flex;flex-direction:column;gap:8px}
@@ -22,8 +26,9 @@ input[type=text]{flex:1;padding:4px 6px;border:1px solid #bbb;border-radius:4px}
 button{padding:6px 12px;border:1px solid #aaa;border-radius:6px;background:#fff}button.pri{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:600}
 </style></head><body><div class="win">
 <div class="bar">image-signature</div>
+<div class="empty" id="empty"><div class="big" onclick="document.getElementById('empty').style.display='none'"><b>Drop your images here</b><span>or click to choose files</span><small>JPEG and PNG, or a whole folder. (Mockup: click to see the editor.)</small></div></div>
 <div class="main">
- <div class="left"><div class="drop">Drop images or folders here<br>or click to add</div>
+ <div class="left"><div class="drop">Drop more images here<br>or click to add</div>
   <div class="list" id="list"></div><button>Clear all</button></div>
  <div class="right"><canvas id="c" width="1200" height="800"></canvas>
   <div class="grid">

@@ -5,7 +5,13 @@ Mockup (open in a browser): `docs/specs/image-signature-mockup.html`
 A desktop app (macOS, Windows, Linux, Go and Fyne) that stamps a centered diagonal text signature on many images
 and writes source information into each file's metadata. First release is text only.
 
-## Window layout (one window, about 900 x 600)
+## First screen: drop everything
+
+On start, with no images loaded, the whole window is one large drop zone ("Drop your images here, or click to choose
+files"). No other controls are shown, so the user knows the first step. After the first images are added, the editor
+below appears; the left drop zone shrinks to "Drop more images here". "Clear all" returns to this first screen.
+
+## Editor layout (one window, about 900 x 600)
 
 | Area | Content |
 |---|---|
