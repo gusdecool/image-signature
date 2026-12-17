@@ -225,7 +225,7 @@ func (ap *App) buildEditor() *editorUI {
 	ui.preview = canvas.NewImageFromImage(nil)
 	ui.preview.FillMode = canvas.ImageFillContain
 	ui.preview.ScaleMode = canvas.ImageScaleSmooth
-	ui.preview.SetMinSize(fyne.NewSize(0, 260))
+	ui.preview.SetMinSize(fyne.NewSize(0, 210))
 	ui.previewMsg = canvas.NewText("", colorMuted)
 	ui.previewMsg.Alignment = fyne.TextAlignCenter
 	ui.previewMsg.TextSize = 18
@@ -290,9 +290,8 @@ func (ap *App) buildEditor() *editorUI {
 	chooseOut := widget.NewButton("Choose…", ap.chooseOutputDir)
 	ui.signBtn = widget.NewButton("Sign 999 images", ap.startSigning)
 	ui.signBtn.Importance = widget.HighImportance
-	outRow := container.NewBorder(nil, nil, nil, chooseOut,
-		container.NewBorder(nil, nil, widget.NewLabel("Output:"), nil, ui.outLabel))
-	footerBody := container.NewBorder(nil, nil, nil, ui.signBtn, outRow)
+	actions := container.NewHBox(chooseOut, ap.updateControls(), ui.signBtn)
+	footerBody := container.NewBorder(nil, nil, widget.NewLabel("Output:"), actions, ui.outLabel)
 	footer := container.NewStack(
 		canvas.NewRectangle(colorPanel),
 		container.NewPadded(footerBody),
