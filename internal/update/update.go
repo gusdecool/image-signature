@@ -34,9 +34,25 @@ type Updater struct {
 
 // New creates an updater backed by the supplied source.
 func New(src selfupdate.Source) *Updater {
+	return newForPlatform(src, runtime.GOOS, runtime.GOARCH)
+}
+
+// newForPlatform creates an updater for the requested operating system and architecture.
+func newForPlatform(src selfupdate.Source, osName, arch string) *Updater {
+	labels := map[string]string{
+		"darwin/arm64":  "mac-apple-silicon",
+		"darwin/amd64":  "mac-intel",
+		"windows/amd64": "windows",
+		"linux/amd64":   "linux",
+	}
+	label, ok := labels[osName+"/"+arch]
+	filter := `a^`
+	if ok {
+		filter = fmt.Sprintf(`^%s-image-signature-.*\.zip$`, label)
+	}
 	engine, err := selfupdate.NewUpdater(selfupdate.Config{Source: src,
 		Validator: &selfupdate.ChecksumValidator{UniqueFilename: "SHA256SUMS"},
-		Filters:   []string{fmt.Sprintf(`^image-signature-.*-%s-%s\.zip$`, runtime.GOOS, runtime.GOARCH)},
+		Filters:   []string{filter},
 	})
 	return &Updater{engine: engine, err: err}
 }

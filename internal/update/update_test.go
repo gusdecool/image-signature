@@ -1,13 +1,14 @@
 package update
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
-	"runtime"
 	"testing"
 	"time"
 
@@ -35,18 +36,82 @@ func (f *fakeSource) DownloadReleaseAsset(_ context.Context, _ *selfupdate.Relea
 	return io.NopCloser(bytes.NewReader(data)), nil
 }
 
-// fixture creates a release with an archive and checksum asset.
+// fixture creates releases with all supported archives and their checksums.
 func fixture(tag string, pre bool) *fakeSource {
-	name := fmt.Sprintf("image-signature-%s-%s-%s.zip", tag, runtime.GOOS, runtime.GOARCH)
-	release := &github.RepositoryRelease{TagName: tag, Prerelease: pre,
-		HTMLURL: "https://example.org/release",
-		Assets: []*github.ReleaseAsset{
-			{ID: github.Ptr(int64(1)), Name: github.Ptr(name)},
-			{ID: github.Ptr(int64(2)), Name: github.Ptr("SHA256SUMS")},
-		},
+	names := []string{"mac-apple-silicon", "mac-intel", "windows", "linux"}
+	release := &github.RepositoryRelease{TagName: tag, Prerelease: pre, HTMLURL: "https://example.org/release"}
+	files := make(map[int64][]byte)
+	var sums bytes.Buffer
+	for i, prefix := range names {
+		name := fmt.Sprintf("%s-image-signature-%s.zip", prefix, tag)
+		var archive bytes.Buffer
+		zw := zip.NewWriter(&archive)
+		f, err := zw.Create("image-signature")
+		if err != nil {
+			panic(err)
+		}
+		if _, err := f.Write([]byte(prefix)); err != nil {
+			panic(err)
+		}
+		if err := zw.Close(); err != nil {
+			panic(err)
+		}
+		id := int64(i + 1)
+		files[id] = archive.Bytes()
+		sum := sha256.Sum256(files[id])
+		fmt.Fprintf(&sums, "%x  %s\n", sum, name)
+		release.Assets = append(release.Assets, &github.ReleaseAsset{ID: github.Ptr(id), Name: github.Ptr(name)})
 	}
-	return &fakeSource{releases: []selfupdate.SourceRelease{selfupdate.NewGitHubRelease(release)},
-		files: map[int64][]byte{1: []byte("archive"), 2: []byte(fmt.Sprintf("%064d  %s\n", 0, name))}}
+	release.Assets = append(release.Assets, &github.ReleaseAsset{ID: github.Ptr(int64(5)), Name: github.Ptr("SHA256SUMS")})
+	files[5] = sums.Bytes()
+	return &fakeSource{releases: []selfupdate.SourceRelease{selfupdate.NewGitHubRelease(release)}, files: files}
+}
+
+// TestPlatformAssets verifies selection and checksum validation for each target.
+func TestPlatformAssets(t *testing.T) {
+	for _, tc := range []struct{ os, arch, prefix string }{
+		{"darwin", "arm64", "mac-apple-silicon"}, {"darwin", "amd64", "mac-intel"},
+		{"windows", "amd64", "windows"}, {"linux", "amd64", "linux"},
+	} {
+		t.Run(tc.os+"/"+tc.arch, func(t *testing.T) {
+			u := newForPlatform(fixture("v2.0.0", false), tc.os, tc.arch)
+			rel, err := u.Check(context.Background(), "v1.0.0")
+			if err != nil || rel == nil {
+				t.Fatalf("check: release=%v err=%v", rel, err)
+			}
+			want := tc.prefix + "-image-signature-v2.0.0.zip"
+			if rel.release.AssetName != want {
+				t.Fatalf("asset=%q want=%q", rel.release.AssetName, want)
+			}
+			path := filepath.Join(t.TempDir(), "image-signature")
+			if err := os.WriteFile(path, []byte("original"), 0700); err != nil {
+				t.Fatal(err)
+			}
+			if err := u.applyTo(context.Background(), rel, path, nil); err != nil {
+				t.Fatalf("apply: %v", err)
+			}
+			got, err := os.ReadFile(path)
+			if err != nil || string(got) != tc.prefix {
+				t.Fatalf("installed=%q err=%v", got, err)
+			}
+		})
+	}
+}
+
+// TestOtherPlatformAssetsAreIgnored checks unsupported targets do not select another platform.
+func TestOtherPlatformAssetsAreIgnored(t *testing.T) {
+	source := fixture("v2.0.0", false)
+	source.releases = []selfupdate.SourceRelease{selfupdate.NewGitHubRelease(&github.RepositoryRelease{
+		TagName: "v2.0.0", Assets: []*github.ReleaseAsset{
+			{ID: github.Ptr(int64(4)), Name: github.Ptr("linux-image-signature-v2.0.0.zip")},
+			{ID: github.Ptr(int64(5)), Name: github.Ptr("SHA256SUMS")},
+		},
+	})}
+	u := newForPlatform(source, "darwin", "arm64")
+	rel, err := u.Check(context.Background(), "v1.0.0")
+	if err != nil || rel != nil {
+		t.Fatalf("release=%v err=%v", rel, err)
+	}
 }
 
 // TestCheck covers version and release filtering without a network.
@@ -67,9 +132,25 @@ func TestCheck(t *testing.T) {
 	}
 }
 
+// TestDraftReleaseIsIgnored checks that draft releases are not offered.
+func TestDraftReleaseIsIgnored(t *testing.T) {
+	source := fixture("v2.0.0", false)
+	source.releases = []selfupdate.SourceRelease{selfupdate.NewGitHubRelease(&github.RepositoryRelease{
+		TagName: "v2.0.0", Draft: true, Assets: []*github.ReleaseAsset{
+			{ID: github.Ptr(int64(4)), Name: github.Ptr("linux-image-signature-v2.0.0.zip")},
+		},
+	})}
+	rel, err := newForPlatform(source, "linux", "amd64").Check(context.Background(), "v1.0.0")
+	if err != nil || rel != nil {
+		t.Fatalf("release=%v err=%v", rel, err)
+	}
+}
+
 // TestChecksumFailurePreservesExecutable checks validation happens before replacement.
 func TestChecksumFailurePreservesExecutable(t *testing.T) {
-	u := New(fixture("v2.0.0", false))
+	source := fixture("v2.0.0", false)
+	source.files[5] = []byte(fmt.Sprintf("%064d  linux-image-signature-v2.0.0.zip\n", 0))
+	u := newForPlatform(source, "linux", "amd64")
 	rel, err := u.Check(context.Background(), "v1.0.0")
 	if err != nil || rel == nil {
 		t.Fatalf("check: %v", err)
