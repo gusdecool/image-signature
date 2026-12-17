@@ -3,15 +3,15 @@ package main
 
 import (
 	"fyne.io/fyne/v2"
-	"fyne.io/fyne/v2/app"
-	"fyne.io/fyne/v2/widget"
+	fyneapp "fyne.io/fyne/v2/app"
+
+	appui "github.com/gusdecool/image-signature/internal/app"
 )
 
-// main opens the application window.
+// main opens the application window and runs the UI.
 func main() {
-	a := app.NewWithID("com.github.gusdecool.image-signature")
+	a := fyneapp.NewWithID("com.github.gusdecool.image-signature")
 	w := a.NewWindow("image-signature")
 	w.Resize(fyne.NewSize(900, 600))
-	w.SetContent(widget.NewLabel("image-signature"))
-	w.ShowAndRun()
+	appui.Run(a, w)
 }
