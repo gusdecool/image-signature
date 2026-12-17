@@ -64,6 +64,9 @@ input[type=range] { flex: 1; }
 .res { width: 520px; max-height: 190px; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
 .res div { display: flex; gap: 8px; padding: 4px 8px; background: #fff; border: 1px solid #ddd; border-radius: 6px; }
 .res .n { flex: 1; }
+.upd { display: none; background: #fff7e0; border-bottom: 1px solid #e6c875; padding: 8px 12px; align-items: center; gap: 10px; }
+.upd.on { display: flex; }
+.upd .sp { flex: 1; }
 .btns { display: flex; gap: 8px; }
 .credit { color: #777; margin-top: 6px; }
 .credit a { color: #2563eb; }
@@ -79,11 +82,16 @@ input[type=range] { flex: 1; }
   <button data-go="signing">4 Signing</button>
   <button data-go="done">5 Done</button>
   <button data-go="partial">6 Done with errors</button>
+  <button data-go="update">7 Update available</button>
   <small>Everything inside the window is clickable. These buttons only jump between states.</small>
 </div>
 
 <div class="win">
   <div class="title">image-signature</div>
+  <div class="upd" id="upd">
+    <span id="upd-t">Version v0.2.0 is available (you have v0.1.0).</span><span class="sp"></span>
+    <button class="pri" id="upd-go">Update now</button><button id="upd-later">Later</button>
+  </div>
 
   <div class="screen" id="s-empty">
     <div class="big" id="bigdrop">
@@ -222,13 +230,14 @@ function mark(name) {
 }
 /** Switches mockup state, loading sample data when needed. */
 function go(name) {
-  clearInterval(timer); mark(name);
+  clearInterval(timer); mark(name); $("upd").classList.remove("on");
   if (name === "empty") { imgs = []; show("empty"); return; }
   if (!imgs.length) { imgs = SAMPLES.map((m) => ({ ...m })); sel = 0; }
-  if (name === "editor" || name === "invalid") {
+  if (name === "editor" || name === "invalid" || name === "update") {
     imgs.forEach((m) => { if (m.status !== "unsupported") m.status = "ready"; });
     $("t").value = name === "invalid" ? "" : "© Jane Doe";
     show("editor"); list(); preview();
+    if (name === "update") { $("upd-t").textContent = "Version v0.2.0 is available (you have v0.1.0)."; $("upd-go").textContent = "Update now"; $("upd-go").disabled = false; $("upd").classList.add("on"); }
   } else if (name === "signing") { startSigning(); }
   else { finish(name === "partial"); }
 }
@@ -262,6 +271,14 @@ $("more").onclick = () => { imgs.push({ name: `photo-${imgs.length + 1}.jpg`, hu
 $("clear").onclick = () => go("empty");
 $("choose").onclick = () => { folderIdx = (folderIdx + 1) % FOLDERS.length; $("outp").textContent = FOLDERS[folderIdx]; };
 $("sign").onclick = () => startSigning();
+$("upd-later").onclick = () => $("upd").classList.remove("on");
+$("upd-go").onclick = () => {
+  if ($("upd-go").textContent === "Restart now") { $("upd-t").textContent = "(Mockup) The app would restart as v0.2.0 now."; $("upd-go").disabled = true; return; }
+  const steps = ["Downloading v0.2.0… 40%", "Downloading v0.2.0… 90%", "Checking the download…", "Updated to v0.2.0. Restart to finish."];
+  $("upd-go").disabled = true; let i = 0; $("upd-t").textContent = steps[0];
+  timer = setInterval(() => { i++; $("upd-t").textContent = steps[i];
+    if (i === steps.length - 1) { clearInterval(timer); $("upd-go").textContent = "Restart now"; $("upd-go").disabled = false; } }, 900);
+};
 $("sg-cancel").onclick = () => go("editor");
 $("dn-back").onclick = () => go("editor");
 $("dn-new").onclick = () => go("empty");
