@@ -1,4 +1,7 @@
-.PHONY: format check test build release install-release-tools
+.PHONY: format check test build app release install-release-tools
+
+FYNE ?= $(shell command -v fyne 2>/dev/null || echo "$$(go env GOPATH)/bin/fyne")
+OPEN ?= open
 
 VERSION ?=
 APP_VERSION := $(patsubst v%,%,$(VERSION))
@@ -24,9 +27,18 @@ build:
 	mkdir -p dist
 	go build -o dist/image-signature .
 
+# Builds dist/image-signature.app (with the icon) and opens it, so no Terminal window appears. macOS only.
+app:
+	@test -x "$(FYNE)" || { echo "fyne is not installed; run: make install-release-tools" >&2; exit 1; }
+	mkdir -p dist
+	go build -o dist/image-signature .
+	cd dist && rm -rf image-signature.app && $(FYNE) package -os darwin -name image-signature \
+		-appID com.github.gusdecool.image-signature --icon $(abspath assets/icon.png) --exe image-signature
+	$(OPEN) dist/image-signature.app
+
 # Installs the Fyne CLI used by release into GOPATH/bin.
 install-release-tools:
-	go install fyne.io/fyne/v2/cmd/fyne@latest
+	go install fyne.io/tools/cmd/fyne@latest
 
 # Builds zipped macOS packages into dist/<version>/ with the same ldflags and zip
 # names as the release workflow, plus SHA256SUMS. Local fallback for a Mac with

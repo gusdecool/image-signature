@@ -57,4 +57,4 @@ Work happens on branch `feat/app`, one commit per task; each commit ticks its ow
 ### Task 12: App icon and `make app`
 - [x] Chosen icon (chibi notary, option 4) saved as `assets/icon.png`; other options removed from the repo
 - [ ] Embed the icon in the window and Dock (`main.go`, `SetIcon`), `Icon` in `FyneApp.toml`
-- [ ] `make app` builds the `.app` with the icon and opens it (macOS), so no Terminal window opens
+- [x] `make app` builds the `.app` with the icon and opens it (macOS), so no Terminal window opens
