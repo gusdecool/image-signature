@@ -8,9 +8,9 @@ Work happens on branch `feat/app`, one commit per task; each commit ticks its ow
 - [x] `make format`, `make check`, `make test`, `make build` pass
 
 ### Task 2: Signing engine (`internal/sign`)
-- [ ] Decode JPEG and PNG, draw centered rotated text with opacity, size (% of width), rotation, color
-- [ ] Encode back to the same format (JPEG quality 92)
-- [ ] Unit tests with generated images
+- [x] Decode JPEG and PNG, draw centered rotated text with opacity, size (% of width), rotation, color
+- [x] Encode back to the same format (JPEG quality 92)
+- [x] Unit tests with generated images
 
 ### Task 3: Output rules (`internal/sign`)
 - [x] `<name>-signed.<ext>` in the output folder, folder created if missing
