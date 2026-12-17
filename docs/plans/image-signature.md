@@ -13,9 +13,9 @@ Work happens on branch `feat/app`, one commit per task; each commit ticks its ow
 - [ ] Unit tests with generated images
 
 ### Task 3: Output rules (`internal/sign`)
-- [ ] `<name>-signed.<ext>` in the output folder, folder created if missing
-- [ ] Never overwrite: add ` (2)`, ` (3)`; originals untouched
-- [ ] Unit tests
+- [x] `<name>-signed.<ext>` in the output folder, folder created if missing
+- [x] Never overwrite: add ` (2)`, ` (3)`; originals untouched
+- [x] Unit tests
 
 ### Task 4: Metadata (`internal/sign`)
 - [ ] XMP packet with author, source URL and rights
