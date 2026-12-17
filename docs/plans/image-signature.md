@@ -38,3 +38,18 @@ Work happens on branch `feat/app`, one commit per task; each commit ticks its ow
 ### Task 8: Release
 - [x] `make release` builds macOS, Windows and Linux with `fyne-cross` into `dist/`
 - [x] README usage section
+
+### Task 9: Update engine (`internal/version`, `internal/update`)
+- [ ] `internal/version.Version` (default `dev`, set by ldflags), semver compare, 24 hour check throttle
+- [ ] Check GitHub latest release (ignore prereleases and drafts), apply the update with checksum validation, restart helper
+- [ ] Unit tests with a mocked release source, no live GitHub calls
+
+### Task 10: Update in the UI
+- [ ] Banner "Version X is available" with Update now and Later, progress text, Restart now, error line with release link
+- [ ] "Check for updates" button in the footer, check at start at most once every 24 hours, remembered in preferences
+- [ ] Screens match the mockup state 7
+
+### Task 11: Release and CI workflows
+- [ ] `.github/workflows/release.yml`: on tag `v*`, build macOS, Windows and Linux zips and `SHA256SUMS`, create the GitHub release
+- [ ] `.github/workflows/ci.yml`: `make check` and `make test` on pull requests and on main
+- [ ] Makefile: version ldflags and `SHA256SUMS` for the local `make release`; README and AGENTS.md say Actions is on
