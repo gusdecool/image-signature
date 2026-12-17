@@ -45,9 +45,9 @@ Work happens on branch `feat/app`, one commit per task; each commit ticks its ow
 - [x] Unit tests with a mocked release source, no live GitHub calls
 
 ### Task 10: Update in the UI
-- [ ] Banner "Version X is available" with Update now and Later, progress text, Restart now, error line with release link
-- [ ] "Check for updates" button in the footer, check at start at most once every 24 hours, remembered in preferences
-- [ ] Screens match the mockup state 7
+- [x] Banner "Version X is available" with Update now and Later, progress text, Restart now, error line with release link
+- [x] "Check for updates" button in the footer, check at start at most once every 24 hours, remembered in preferences
+- [x] Screens match the mockup state 7
 
 ### Task 11: Release and CI workflows
 - [x] `.github/workflows/release.yml`: on tag `v*`, build macOS, Windows and Linux zips and `SHA256SUMS`, create the GitHub release
@@ -56,5 +56,5 @@ Work happens on branch `feat/app`, one commit per task; each commit ticks its ow
 
 ### Task 12: App icon and `make app`
 - [x] Chosen icon (chibi notary, option 4) saved as `assets/icon.png`; other options removed from the repo
-- [ ] Embed the icon in the window and Dock (`main.go`, `SetIcon`), `Icon` in `FyneApp.toml`
+- [x] Embed the icon in the window and Dock (`main.go`, `SetIcon`), `Icon` in `FyneApp.toml`
 - [x] `make app` builds the `.app` with the icon and opens it (macOS), so no Terminal window opens
