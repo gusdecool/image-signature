@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"log"
 	"math"
 	"os/exec"
 	"runtime"
@@ -11,8 +12,14 @@ import (
 	"time"
 
 	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
+	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
+	"fyne.io/fyne/v2/widget"
+
 	"fyne.io/fyne/v2/storage"
+	"github.com/gusdecool/image-signature/internal/update"
+	"github.com/gusdecool/image-signature/internal/version"
 
 	"github.com/gusdecool/image-signature/internal/sign"
 )
@@ -45,8 +52,16 @@ type App struct {
 	editor  *editorUI
 	signing *signingUI
 
-	cancel       context.CancelFunc
-	previewTimer *time.Timer
+	cancel         context.CancelFunc
+	previewTimer   *time.Timer
+	updater        updateClient
+	currentVersion string
+	updateRelease  *update.Release
+	updateLabel    *widget.Label
+	updateAction   *widget.Button
+	updateLater    *widget.Button
+	updateBanner   *fyne.Container
+	updateTimer    *time.Timer
 }
 
 // Run builds the application UI around w and runs it until the window closes.
@@ -61,12 +76,26 @@ func Run(a fyne.App, w fyne.Window) {
 func newApp(a fyne.App, w fyne.Window, signFn SignFn) *App {
 	a.Settings().SetTheme(newAppTheme())
 	ap := &App{a: a, w: w, model: NewModel(signFn), prefs: a.Preferences()}
+	ap.currentVersion = version.Version
+	if version.IsDev() {
+		ap.currentVersion = "dev"
+	}
+	updater, err := update.NewGitHub()
+	if err != nil {
+		log.Printf("initialize updater: %v", err)
+	} else {
+		ap.updater = updater
+	}
+	ap.initUpdateUI()
 	ap.model.SetOnChanged(ap.onModelChanged)
 	ap.loadSettings()
 	w.SetOnDropped(func(_ fyne.Position, uris []fyne.URI) {
 		ap.addPaths(uriPaths(uris))
 	})
 	ap.showFirst()
+	if !version.IsDev() {
+		go ap.checkUpdates(false)
+	}
 	return ap
 }
 
@@ -149,14 +178,14 @@ func (ap *App) clearAll() {
 func (ap *App) showFirst() {
 	ap.setScreen("first")
 	ap.editor = nil
-	ap.w.SetContent(ap.buildFirstScreen())
+	ap.setContent(ap.buildFirstScreen())
 }
 
 // showEditor switches to the editor screen.
 func (ap *App) showEditor() {
 	ap.setScreen("editor")
 	ap.editor = ap.buildEditor()
-	ap.w.SetContent(ap.editor.root)
+	ap.setContent(ap.editor.root)
 	ap.syncListSelection()
 	ap.updateOutputLabel()
 	ap.updateSignatureValidation()
@@ -180,7 +209,7 @@ func (ap *App) syncListSelection() {
 func (ap *App) startSigning() {
 	ap.setScreen("signing")
 	ap.signing = ap.buildSigning()
-	ap.w.SetContent(ap.signing.root)
+	ap.setContent(ap.signing.root)
 	ap.updateSigningScreen()
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -209,7 +238,7 @@ func (ap *App) signingFinished(res RunResult, cancelled bool) {
 // showDone switches to the result screen.
 func (ap *App) showDone(res RunResult) {
 	ap.setScreen("done")
-	ap.w.SetContent(ap.buildDone(res))
+	ap.setContent(ap.buildDone(res))
 }
 
 // cancelSigning stops the run after the current file.
@@ -329,4 +358,14 @@ func plural(n int) string {
 // signatureBlank reports whether the signature text is empty after trimming.
 func signatureBlank(text string) bool {
 	return strings.TrimSpace(text) == ""
+}
+
+// setContent places the update strip and footer around the current screen.
+func (ap *App) setContent(body fyne.CanvasObject) {
+	check := widget.NewButton("Check for updates", func() { go ap.checkUpdates(true) })
+	check.Importance = widget.LowImportance
+	label := canvas.NewText(ap.currentVersion, colorMuted)
+	label.TextSize = 12
+	footer := container.NewHBox(check, label)
+	ap.w.SetContent(container.NewBorder(ap.updateBanner, footer, nil, nil, body))
 }

@@ -282,7 +282,7 @@ func (ap *App) buildEditor() *editorUI {
 		widget.NewFormItem("Source URL", sourceEntry),
 	))
 
-	right := container.NewVBox(previewBox, container.NewGridWithColumns(2, signature, metadata))
+	right := container.NewVScroll(container.NewVBox(previewBox, container.NewGridWithColumns(2, signature, metadata)))
 
 	// Bottom bar: output folder, choose button and the primary sign button.
 	ui.outLabel = widget.NewLabel(s.OutputDir)
