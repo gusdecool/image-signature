@@ -1,0 +1,133 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build ${{ matrix.goos }}-${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            goos: darwin
+            arch: arm64
+            goarch: arm64
+          # macos-latest is arm64. The Intel package is cross-compiled with
+          # GOARCH=amd64 and cgo, which works because Apple's clang is a
+          # universal compiler. macos-13 (Intel) is retired and the Intel
+          # runners are paid "larger" runners, so cross-compiling is the free
+          # option.
+          - os: macos-latest
+            goos: darwin
+            arch: amd64
+            goarch: amd64
+          - os: ubuntu-latest
+            goos: linux
+            arch: amd64
+            goarch: amd64
+          - os: windows-latest
+            goos: windows
+            arch: amd64
+            goarch: amd64
+    runs-on: ${{ matrix.os }}
+    env:
+      TAG: ${{ github.ref_name }}
+      ZIP: image-signature-${{ github.ref_name }}-${{ matrix.goos }}-${{ matrix.arch }}.zip
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      # Fyne needs cgo and the X11/GL headers to build on Linux.
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y gcc libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev wayland-protocols pkg-config zip
+
+      - name: Install the fyne CLI
+        run: go install fyne.io/tools/cmd/fyne@latest
+
+      - name: Build the binary
+        env:
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "1"
+        run: |
+          LDFLAGS="-s -w -X github.com/gusdecool/image-signature/internal/version.Version=${TAG}"
+          if [ "${{ matrix.goos }}" = "windows" ]; then
+            go build -ldflags "${LDFLAGS} -H=windowsgui" -o image-signature.exe .
+          else
+            go build -ldflags "${LDFLAGS}" -o image-signature .
+          fi
+
+      - name: Package with fyne
+        run: |
+          APP_VERSION="${TAG#v}"
+          if [ "${{ matrix.goos }}" = "windows" ]; then
+            # fyne package rebuilds the exe to embed the icon and version
+            # resource, so pass the version through GOFLAGS (a single token, no
+            # spaces) and let -release re-apply -s -w and -H=windowsgui.
+            export GOFLAGS="-ldflags=-X=github.com/gusdecool/image-signature/internal/version.Version=${TAG}"
+            fyne package -os windows -release -name image-signature \
+              -appID com.github.gusdecool.image-signature -appVersion "${APP_VERSION}" \
+              --icon assets/icon.png --exe image-signature.exe
+          elif [ "${{ matrix.goos }}" = "darwin" ]; then
+            fyne package -os darwin -name image-signature \
+              -appID com.github.gusdecool.image-signature -appVersion "${APP_VERSION}" \
+              --icon assets/icon.png --exe image-signature
+          else
+            fyne package -os linux -name image-signature --icon assets/icon.png --exe image-signature
+          fi
+
+      - name: Zip the package
+        run: |
+          if [ "${{ matrix.goos }}" = "darwin" ]; then
+            zip -qry "${ZIP}" image-signature.app
+          elif [ "${{ matrix.goos }}" = "windows" ]; then
+            powershell.exe -NoProfile -Command 'Compress-Archive -Path image-signature.exe -DestinationPath $env:ZIP'
+          else
+            mkdir package
+            tar -xf image-signature.tar.xz -C package
+            cp package/image-signature/usr/local/share/applications/image-signature.desktop .
+            cp package/image-signature/usr/local/share/pixmaps/image-signature.png .
+            zip -q "${ZIP}" image-signature image-signature.desktop image-signature.png
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: image-signature-${{ github.ref_name }}-${{ matrix.goos }}-${{ matrix.arch }}
+          path: ${{ env.ZIP }}
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          pattern: image-signature-*
+          merge-multiple: true
+
+      - name: Write SHA256SUMS and create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          (cd dist && sha256sum *.zip > SHA256SUMS)
+          gh release create "$TAG" --title "$TAG" --generate-notes dist/*.zip dist/SHA256SUMS

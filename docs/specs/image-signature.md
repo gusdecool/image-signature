@@ -34,6 +34,9 @@ Settings (text, opacity, size, color, author, source, output folder) are remembe
 | 5 | Done | "All 3 images signed", list of output names, Open output folder, Back to editor, Sign more images. | A button is clicked. |
 | 6 | Done with errors | "2 signed, 1 failed", the failed row shows the error. Same buttons as 5. | A button is clicked. |
 
+Screens 5 and 6 end with a credit line at the bottom: "Created by gusdecool at
+https://github.com/gusdecool/image-signature" (the link opens in the default browser).
+
 Unsupported files (for example `.webp`) show "Not supported" in the list, have no preview, and are not counted in
 the Sign button.
 
@@ -51,6 +54,28 @@ the Sign button.
 - Signing runs in the background, one image at a time, with a progress bar. A failed image shows its error in its
   row and does not stop the rest.
 - Large images are processed at full size. JPEG output quality is 92.
+
+## Self-update (design, awaiting owner OK)
+
+Mockup: state 7 "Update available" (banner at the top of the window; click Update now to see the steps).
+
+- Check: on start, at most once every 24 hours, and from a "Check for updates" button in the footer. The check runs in the
+  background and never blocks the window; a network failure is silent (logged), not shown.
+- Source: `GET https://api.github.com/repos/gusdecool/image-signature/releases/latest` (public, no token, no
+  personal data sent; only a generic `image-signature/<version>` User-Agent). Prereleases and drafts are ignored.
+- Version: the app version is set at build time (`-ldflags "-X main.version=<tag>"`, from `make release VERSION=`). A
+  local `go build` reports `dev` and never offers an update.
+- Banner: "Version v0.2.0 is available (you have v0.1.0)." with Update now and Later. Later hides it until the next check.
+- Update now: download the zip for this OS and CPU from the release, check its SHA-256 against the release's `SHA256SUMS`
+  asset, replace the running app (macOS: the `.app` bundle in place; Windows and Linux: the executable), then show
+  "Updated to v0.2.0. Restart to finish." with Restart now. A failed download or checksum shows an error line with a link
+  to the release page and leaves the current version untouched.
+- Library: `github.com/creativeprojects/go-selfupdate` (GitHub releases, checksum validation, zip, cross-platform replace),
+  instead of writing the replace logic by hand. Tests mock the HTTP client; no live GitHub calls.
+- Release: `make release VERSION=vX.Y.Z` also writes `SHA256SUMS` and, with `PUBLISH=1`, creates the GitHub release with
+  `gh release create` and uploads the zips and `SHA256SUMS` (done locally because Actions is off).
+- Limits: if the app sits in a folder the user cannot write (for example `/Applications` as a non-admin), the update falls
+  back to "Download the new version" and opens the release page.
 
 ## Not in the first release
 
