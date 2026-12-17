@@ -17,6 +17,6 @@ jobs:
         with:
           go-version-file: go.mod
       # Fyne needs cgo and the X11/GL headers to build and to run its test driver.
-      - run: sudo apt-get update && sudo apt-get install -y gcc libgl1-mesa-dev xorg-dev
+      - run: sudo apt-get update && sudo apt-get install -y gcc libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev wayland-protocols pkg-config
       - run: make check
       - run: make test

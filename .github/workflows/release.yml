@@ -54,7 +54,7 @@ jobs:
       # Fyne needs cgo and the X11/GL headers to build on Linux.
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y gcc libgl1-mesa-dev xorg-dev zip
+        run: sudo apt-get update && sudo apt-get install -y gcc libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev wayland-protocols pkg-config zip
 
       - name: Install the fyne CLI
         run: go install fyne.io/tools/cmd/fyne@latest
