@@ -18,9 +18,9 @@ Work happens on branch `feat/app`, one commit per task; each commit ticks its ow
 - [x] Unit tests
 
 ### Task 4: Metadata (`internal/sign`)
-- [ ] XMP packet with author, source URL and rights
-- [ ] Insert into JPEG (APP1, EXIF kept) and PNG (iTXt)
-- [ ] Unit tests that read the packet back
+- [x] XMP packet with author, source URL and rights
+- [x] Insert into JPEG (APP1, EXIF kept) and PNG (iTXt)
+- [x] Unit tests that read the packet back
 
 ### Task 5: UI first screen and file intake (`internal/app`)
 - [ ] Full-window drop zone, click to choose, folder drop (not recursive)
