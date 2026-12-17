@@ -23,17 +23,17 @@ Work happens on branch `feat/app`, one commit per task; each commit ticks its ow
 - [x] Unit tests that read the packet back
 
 ### Task 5: UI first screen and file intake (`internal/app`)
-- [ ] Full-window drop zone, click to choose, folder drop (not recursive)
-- [ ] Unsupported files flagged "Not supported"
+- [x] Full-window drop zone, click to choose, folder drop (not recursive)
+- [x] Unsupported files flagged "Not supported"
 
 ### Task 6: UI editor
-- [ ] Image list, live preview, signature and metadata fields, rotation, output folder, empty-text validation
-- [ ] Remembered settings (Fyne preferences)
+- [x] Image list, live preview, signature and metadata fields, rotation, output folder, empty-text validation
+- [x] Remembered settings (Fyne preferences)
 
 ### Task 7: Signing run and result screens
-- [ ] Background worker, progress, Cancel
-- [ ] Done and done-with-errors screens, Open output folder
-- [ ] Credit line on both result screens: "Created by gusdecool at https://github.com/gusdecool/image-signature" (clickable link)
+- [x] Background worker, progress, Cancel
+- [x] Done and done-with-errors screens, Open output folder
+- [x] Credit line on both result screens: "Created by gusdecool at https://github.com/gusdecool/image-signature" (clickable link)
 
 ### Task 8: Release
 - [x] `make release` builds macOS, Windows and Linux with `fyne-cross` into `dist/`

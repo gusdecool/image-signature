@@ -172,7 +172,8 @@ func signingLabel(s Status) string {
 
 // buildFirstScreen returns the full-window drop zone shown before any image is loaded.
 func (ap *App) buildFirstScreen() fyne.CanvasObject {
-	drop := widget.NewButton("Drop your images here\n\nor click to choose files\n\nJPEG and PNG, or a whole folder.", ap.chooseFiles)
+	const dropText = "Drop your images here\n\nor click to choose files\n\nJPEG and PNG, or a whole folder."
+	drop := widget.NewButton(dropText, ap.chooseFiles)
 	drop.Alignment = widget.ButtonAlignCenter
 	drop.Importance = widget.LowImportance
 
