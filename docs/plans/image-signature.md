@@ -53,3 +53,8 @@ Work happens on branch `feat/app`, one commit per task; each commit ticks its ow
 - [ ] `.github/workflows/release.yml`: on tag `v*`, build macOS, Windows and Linux zips and `SHA256SUMS`, create the GitHub release
 - [ ] `.github/workflows/ci.yml`: `make check` and `make test` on pull requests and on main
 - [ ] Makefile: version ldflags and `SHA256SUMS` for the local `make release`; README and AGENTS.md say Actions is on
+
+### Task 12: App icon and `make app`
+- [x] Chosen icon (chibi notary, option 4) saved as `assets/icon.png`; other options removed from the repo
+- [ ] Embed the icon in the window and Dock (`main.go`, `SetIcon`), `Icon` in `FyneApp.toml`
+- [ ] `make app` builds the `.app` with the icon and opens it (macOS), so no Terminal window opens
