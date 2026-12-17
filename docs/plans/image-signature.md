@@ -36,5 +36,5 @@ Work happens on branch `feat/app`, one commit per task; each commit ticks its ow
 - [ ] Credit line on both result screens: "Created by gusdecool at https://github.com/gusdecool/image-signature" (clickable link)
 
 ### Task 8: Release
-- [ ] `make release` builds macOS, Windows and Linux with `fyne-cross` into `dist/`
-- [ ] README usage section
+- [x] `make release` builds macOS, Windows and Linux with `fyne-cross` into `dist/`
+- [x] README usage section
