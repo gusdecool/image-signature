@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"fyne.io/fyne/v2"
+	"github.com/gusdecool/image-signature/internal/update"
 )
 
 // TestScreenshotShots renders every screen to a PNG file when the
@@ -71,6 +72,20 @@ func TestScreenshotShots(t *testing.T) {
 	imgs[1].OutPath = ""
 	ap.showDone(RunResult{Total: 3, Signed: 2, Failed: 1})
 	capture(t, ap.w, filepath.Join(out, "6-done-errors.png"))
+
+	ap.currentVersion = "v0.1.0"
+	ap.model.SetText("© Jane Doe")
+	for _, img := range ap.model.Images() {
+		img.Status = StatusReady
+		img.Err = ""
+	}
+	ap.showEditor()
+	ap.renderPreview()
+	rel := &update.Release{Version: "v0.2.0", URL: "https://example.org/release"}
+	ap.showUpdateAvailable(rel)
+	capture(t, ap.w, filepath.Join(out, "7-update-available.png"))
+	ap.showUpdateReady(rel)
+	capture(t, ap.w, filepath.Join(out, "8-update-ready.png"))
 }
 
 // capture renders the window and writes it as a PNG file.
