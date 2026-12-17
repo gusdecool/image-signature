@@ -4,8 +4,8 @@ Spec: `docs/specs/image-signature.md`. Mockup: `docs/specs/image-signature-mocku
 Work happens on branch `feat/app`, one commit per task; each commit ticks its own boxes.
 
 ### Task 1: Scaffold
-- [ ] Add Fyne to `go.mod`, an empty window in `main.go`
-- [ ] `make format`, `make check`, `make test`, `make build` pass
+- [x] Add Fyne to `go.mod`, an empty window in `main.go`
+- [x] `make format`, `make check`, `make test`, `make build` pass
 
 ### Task 2: Signing engine (`internal/sign`)
 - [ ] Decode JPEG and PNG, draw centered rotated text with opacity, size (% of width), rotation, color
