@@ -1,59 +1,274 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>image-signature mockup</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>image-signature mockup</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#d9dce1;display:flex;justify-content:center;padding:24px}
-.win{width:900px;height:600px;background:#f5f6f8;border-radius:10px;box-shadow:0 8px 30px #0004;display:flex;flex-direction:column;overflow:hidden}
-.empty{position:absolute;inset:0;top:35px;background:#f5f6f8;display:flex;align-items:center;justify-content:center;z-index:2}
-.empty .big{width:calc(100% - 48px);height:calc(100% - 48px);border:3px dashed #8a93a3;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#444;font-size:22px;cursor:pointer;background:#eef0f4}
-.empty small{font-size:13px;color:#777}
-.win{position:relative}
-.bar{background:#e8e9ec;padding:8px 12px;font-weight:600;border-bottom:1px solid #ccc}
-.main{flex:1;display:flex;min-height:0}
-.left{width:300px;border-right:1px solid #ccc;padding:10px;display:flex;flex-direction:column;gap:8px}
-.drop{border:2px dashed #8a93a3;border-radius:8px;padding:14px;text-align:center;color:#555}
-.list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px}
-.row{display:flex;align-items:center;gap:8px;padding:5px;border-radius:6px;background:#fff;border:1px solid #ddd;cursor:pointer}
-.row.sel{border-color:#3b82f6;background:#eaf2ff}.th{width:36px;height:28px;border-radius:3px}
-.row span.n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st{font-size:12px;color:#666}.err{color:#b91c1c}
-.right{flex:1;padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0}
-canvas{width:100%;height:270px;background:#222;border-radius:8px;object-fit:contain}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-fieldset{border:1px solid #ccc;border-radius:8px;margin:0;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
-legend{font-weight:600;padding:0 4px}label{display:flex;align-items:center;gap:8px}label b{width:64px;font-weight:400;color:#444}
-input[type=text]{flex:1;padding:4px 6px;border:1px solid #bbb;border-radius:4px}input[type=range]{flex:1}
-.foot{border-top:1px solid #ccc;padding:10px 12px;display:flex;align-items:center;gap:10px;background:#ececef}
-.prog{flex:1;height:10px;background:#d3d6dc;border-radius:5px}.prog i{display:block;width:40%;height:100%;background:#3b82f6;border-radius:5px}
-button{padding:6px 12px;border:1px solid #aaa;border-radius:6px;background:#fff}button.pri{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:600}
-</style></head><body><div class="win">
-<div class="bar">image-signature</div>
-<div class="empty" id="empty"><div class="big" onclick="document.getElementById('empty').style.display='none'"><b>Drop your images here</b><span>or click to choose files</span><small>JPEG and PNG, or a whole folder. (Mockup: click to see the editor.)</small></div></div>
-<div class="main">
- <div class="left"><div class="drop">Drop more images here<br>or click to add</div>
-  <div class="list" id="list"></div><button>Clear all</button></div>
- <div class="right"><canvas id="c" width="1200" height="800"></canvas>
-  <div class="grid">
-   <fieldset><legend>Signature</legend>
-    <label><b>Text</b><input type="text" id="t" value="© Jane Doe"></label>
-    <label><b>Opacity</b><input type="range" id="o" min="5" max="100" value="40"><span id="ov">40%</span></label>
-    <label><b>Size</b><input type="range" id="s" min="2" max="20" value="8"><span id="sv">8%</span></label>
-    <label><b>Color</b><select id="col"><option>White</option><option>Black</option></select></label></fieldset>
-   <fieldset><legend>Metadata (optional)</legend>
-    <label><b>Author</b><input type="text" value="Jane Doe"></label>
-    <label><b>Source URL</b><input type="text" value="https://example.com/jane"></label>
-    <small>Saved as XMP in every file.</small></fieldset></div></div></div>
-<div class="foot"><span>Output: <code>~/Pictures/signed</code></span><button>Choose…</button>
- <div class="prog"><i></i></div><button class="pri">Sign 3 images</button></div></div>
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px system-ui, sans-serif; background: #d9dce1; color: #222; padding: 16px; }
+.states { max-width: 900px; margin: 0 auto 12px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.states b { margin-right: 6px; }
+.states button { padding: 4px 10px; border: 1px solid #888; border-radius: 14px; background: #fff; cursor: pointer; }
+.states button.on { background: #222; color: #fff; }
+.states small { color: #555; }
+.win { width: 900px; height: 600px; margin: 0 auto; background: #f5f6f8; border-radius: 10px;
+  box-shadow: 0 8px 30px #0004; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.title { background: #e8e9ec; padding: 8px 12px; font-weight: 600; border-bottom: 1px solid #ccc; }
+.screen { flex: 1; display: none; min-height: 0; }
+.screen.on { display: flex; }
+button { font: inherit; padding: 6px 12px; border: 1px solid #aaa; border-radius: 6px; background: #fff; cursor: pointer; }
+button.pri { background: #2563eb; color: #fff; border-color: #2563eb; font-weight: 600; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* first screen */
+#s-empty { padding: 24px; }
+.big { flex: 1; border: 3px dashed #8a93a3; border-radius: 14px; background: #eef0f4; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px; font-size: 22px; color: #444; cursor: pointer; }
+.big:hover, .big.over { background: #e1ecff; border-color: #2563eb; }
+.big small { font-size: 13px; color: #777; }
+
+/* editor */
+.left { width: 300px; border-right: 1px solid #ccc; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.drop { border: 2px dashed #8a93a3; border-radius: 8px; padding: 12px; text-align: center; color: #555; cursor: pointer; }
+.drop:hover { background: #e1ecff; }
+.list { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+.row { display: flex; align-items: center; gap: 8px; padding: 5px; border-radius: 6px; background: #fff; border: 1px solid #ddd; cursor: pointer; }
+.row.sel { border-color: #3b82f6; background: #eaf2ff; }
+.row canvas { width: 40px; height: 28px; border-radius: 3px; flex: none; }
+.row .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st { font-size: 12px; color: #666; white-space: nowrap; }
+.st.signed { color: #15803d; } .st.error, .st.unsupported { color: #b91c1c; } .st.signing { color: #2563eb; }
+.x { border: none; background: none; padding: 0 4px; color: #888; font-size: 16px; }
+.right { flex: 1; padding: 10px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#pv { width: 100%; height: 260px; background: #222; border-radius: 8px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+fieldset { border: 1px solid #ccc; border-radius: 8px; margin: 0; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+legend { font-weight: 600; padding: 0 4px; }
+label { display: flex; align-items: center; gap: 8px; }
+label b { width: 70px; font-weight: 400; color: #444; flex: none; }
+input[type=text] { flex: 1; min-width: 0; padding: 4px 6px; border: 1px solid #bbb; border-radius: 4px; }
+input.bad { border-color: #b91c1c; background: #fff1f1; }
+input[type=range] { flex: 1; }
+.hint { color: #b91c1c; font-size: 12px; }
+.foot { border-top: 1px solid #ccc; padding: 10px 12px; display: flex; align-items: center; gap: 10px; background: #ececef; }
+.foot[hidden] { display: none; }
+.foot .out { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.foot code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* signing and done */
+#s-signing, #s-done { flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.bar { width: 520px; height: 14px; background: #d3d6dc; border-radius: 7px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: #2563eb; transition: width .3s; }
+.sum { font-size: 22px; font-weight: 600; }
+.sum.warn { color: #b45309; }
+.res { width: 520px; max-height: 190px; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+.res div { display: flex; gap: 8px; padding: 4px 8px; background: #fff; border: 1px solid #ddd; border-radius: 6px; }
+.res .n { flex: 1; }
+.btns { display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+
+<div class="states">
+  <b>Mockup states:</b>
+  <button data-go="empty">1 First screen</button>
+  <button data-go="editor">2 Editor</button>
+  <button data-go="invalid">3 Editor: empty text</button>
+  <button data-go="signing">4 Signing</button>
+  <button data-go="done">5 Done</button>
+  <button data-go="partial">6 Done with errors</button>
+  <small>Everything inside the window is clickable. These buttons only jump between states.</small>
+</div>
+
+<div class="win">
+  <div class="title">image-signature</div>
+
+  <div class="screen" id="s-empty">
+    <div class="big" id="bigdrop">
+      <b>Drop your images here</b>
+      <span>or click to choose files</span>
+      <small>JPEG and PNG, or a whole folder. (Mockup: click to load 4 sample images, one is unsupported.)</small>
+    </div>
+  </div>
+
+  <div class="screen" id="s-editor">
+    <div class="left">
+      <div class="drop" id="more">Drop more images here<br>or click to add</div>
+      <div class="list" id="list"></div>
+      <button id="clear">Clear all</button>
+    </div>
+    <div class="right">
+      <canvas id="pv" width="900" height="520"></canvas>
+      <div class="grid">
+        <fieldset><legend>Signature</legend>
+          <label><b>Text</b><input type="text" id="t" value="© Jane Doe"></label>
+          <div class="hint" id="thint" hidden>Enter the signature text.</div>
+          <label><b>Opacity</b><input type="range" id="o" min="5" max="100" value="40"><span id="ov">40%</span></label>
+          <label><b>Size</b><input type="range" id="s" min="2" max="20" value="8"><span id="sv">8%</span></label>
+          <label><b>Rotation</b><input type="range" id="r" min="-90" max="90" value="-30"><span id="rv">-30°</span></label>
+          <label><b>Color</b><select id="col"><option>White</option><option>Black</option></select></label>
+        </fieldset>
+        <fieldset><legend>Metadata (optional)</legend>
+          <label><b>Author</b><input type="text" value="Jane Doe"></label>
+          <label><b>Source URL</b><input type="text" value="https://example.com/jane"></label>
+          <small>Saved as XMP in every signed file.</small>
+        </fieldset>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="s-signing">
+    <div class="sum" id="sg-title">Signing…</div>
+    <div class="bar"><i id="sg-bar"></i></div>
+    <div class="res" id="sg-list"></div>
+    <button id="sg-cancel">Cancel</button>
+  </div>
+
+  <div class="screen" id="s-done">
+    <div class="sum" id="dn-title"></div>
+    <div class="res" id="dn-list"></div>
+    <div class="btns">
+      <button class="pri" id="dn-open">Open output folder</button>
+      <button id="dn-back">Back to editor</button>
+      <button id="dn-new">Sign more images</button>
+    </div>
+    <small id="dn-note"></small>
+  </div>
+
+  <div class="foot" id="foot" hidden>
+    <div class="out">Output: <code id="outp">~/Pictures/signed</code>
+      <button id="choose">Choose…</button></div>
+    <button class="pri" id="sign">Sign 3 images</button>
+  </div>
+</div>
+
 <script>
-const imgs=[["beach.jpg","Ready","#f59e0b,#38bdf8"],["market.png","Signed","#10b981,#065f46"],["notes.webp","Not supported","#999,#999"]];
-let sel=0;const L=document.getElementById("list");
-function list(){L.innerHTML="";imgs.forEach((m,i)=>{const r=document.createElement("div");r.className="row"+(i==sel?" sel":"");
-r.innerHTML=`<div class="th" style="background:linear-gradient(135deg,${m[2]})"></div><span class="n">${m[0]}</span><span class="st ${m[1]=="Not supported"?"err":""}">${m[1]}</span>`;
-r.onclick=()=>{sel=i;list();draw()};L.appendChild(r)})}
-function draw(){const c=document.getElementById("c"),x=c.getContext("2d"),W=c.width,H=c.height;
-const g=x.createLinearGradient(0,0,W,H),cs=imgs[sel][2].split(",");g.addColorStop(0,cs[0]);g.addColorStop(1,cs[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
-const o=+O.value/100,sz=+S.value/100*W;x.save();x.globalAlpha=o;x.fillStyle=COL.value=="White"?"#fff":"#000";
-x.font=`bold ${sz}px sans-serif`;x.textAlign="center";x.textBaseline="middle";x.translate(W/2,H/2);x.rotate(-Math.PI/6);x.fillText(T.value,0,0);x.restore();
-OV.textContent=O.value+"%";SV.textContent=S.value+"%"}
-const T=document.getElementById("t"),O=document.getElementById("o"),S=document.getElementById("s"),COL=document.getElementById("col"),OV=document.getElementById("ov"),SV=document.getElementById("sv");
-[T,O,S,COL].forEach(e=>e.oninput=draw);list();draw();
-</script></body></html>
+const $ = (id) => document.getElementById(id);
+const SAMPLES = [
+  { name: "beach.jpg", hue: 200, status: "ready" },
+  { name: "market.png", hue: 30, status: "ready" },
+  { name: "mountain.jpg", hue: 140, status: "ready" },
+  { name: "notes.webp", hue: 0, status: "unsupported" },
+];
+const FOLDERS = ["~/Pictures/signed", "~/Desktop/signed", "~/Downloads/social"];
+let imgs = [], sel = 0, folderIdx = 0, timer = null;
+
+/** Draws a fake photo for a sample image on a canvas. */
+function scene(c, hue) {
+  const x = c.getContext("2d"), W = c.width, H = c.height;
+  const g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, `hsl(${hue},70%,70%)`); g.addColorStop(1, `hsl(${hue + 30},60%,35%)`);
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = `hsl(${hue + 60},80%,85%)`; x.beginPath(); x.arc(W * .75, H * .3, H * .12, 0, 7); x.fill();
+  x.fillStyle = `hsl(${hue + 20},40%,25%)`; x.beginPath(); x.moveTo(0, H);
+  x.lineTo(W * .3, H * .5); x.lineTo(W * .55, H * .8); x.lineTo(W * .8, H * .55); x.lineTo(W, H); x.fill();
+}
+/** Draws the signature on a canvas using the current controls. */
+function stamp(c) {
+  const x = c.getContext("2d"), W = c.width;
+  if (!$("t").value.trim()) return;
+  x.save(); x.globalAlpha = +$("o").value / 100; x.fillStyle = $("col").value === "White" ? "#fff" : "#000";
+  x.font = `bold ${+$("s").value / 100 * W}px sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
+  x.translate(W / 2, c.height / 2); x.rotate(+$("r").value * Math.PI / 180); x.fillText($("t").value, 0, 0); x.restore();
+}
+/** Redraws the large preview for the selected image. */
+function preview() {
+  const c = $("pv"), x = c.getContext("2d"), m = imgs[sel];
+  if (!m || m.status === "unsupported") {
+    x.fillStyle = "#333"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#bbb"; x.font = "28px sans-serif";
+    x.textAlign = "center"; x.fillText(m ? "No preview: this file type is not supported" : "No image selected", c.width / 2, c.height / 2);
+  } else { scene(c, m.hue); stamp(c); }
+  $("ov").textContent = $("o").value + "%"; $("sv").textContent = $("s").value + "%";
+  $("rv").textContent = $("r").value + "°";
+  const bad = !$("t").value.trim(); $("t").classList.toggle("bad", bad); $("thint").hidden = !bad; refreshSign();
+}
+/** Status text for a row. */
+function label(m) {
+  return { ready: "Ready", signed: "Signed", signing: "Signing…", error: "Error: cannot read file", unsupported: "Not supported" }[m.status];
+}
+/** Renders the left list. */
+function list() {
+  const L = $("list"); L.innerHTML = "";
+  imgs.forEach((m, i) => {
+    const r = document.createElement("div"); r.className = "row" + (i === sel ? " sel" : "");
+    const c = document.createElement("canvas"); c.width = 80; c.height = 56;
+    if (m.status !== "unsupported") scene(c, m.hue);
+    r.append(c);
+    const n = document.createElement("span"); n.className = "n"; n.textContent = m.name; r.append(n);
+    const s = document.createElement("span"); s.className = "st " + m.status; s.textContent = label(m); r.append(s);
+    const x = document.createElement("button"); x.className = "x"; x.textContent = "×"; x.title = "Remove";
+    x.onclick = (e) => { e.stopPropagation(); imgs.splice(i, 1); sel = Math.max(0, Math.min(sel, imgs.length - 1)); if (!imgs.length) go("empty"); else { list(); preview(); } };
+    r.append(x); r.onclick = () => { sel = i; list(); preview(); }; L.append(r);
+  });
+}
+/** Enables the sign button only when there is something to sign. */
+function refreshSign() {
+  const n = imgs.filter((m) => m.status !== "unsupported").length;
+  $("sign").textContent = `Sign ${n} image${n === 1 ? "" : "s"}`;
+  $("sign").disabled = !n || !$("t").value.trim();
+}
+/** Shows one screen. */
+function show(id) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === "s-" + id));
+  $("foot").hidden = id !== "editor";
+}
+/** Highlights the active mockup state button. */
+function mark(name) {
+  document.querySelectorAll(".states button").forEach((b) => b.classList.toggle("on", b.dataset.go === name));
+}
+/** Switches mockup state, loading sample data when needed. */
+function go(name) {
+  clearInterval(timer); mark(name);
+  if (name === "empty") { imgs = []; show("empty"); return; }
+  if (!imgs.length) { imgs = SAMPLES.map((m) => ({ ...m })); sel = 0; }
+  if (name === "editor" || name === "invalid") {
+    imgs.forEach((m) => { if (m.status !== "unsupported") m.status = "ready"; });
+    $("t").value = name === "invalid" ? "" : "© Jane Doe";
+    show("editor"); list(); preview();
+  } else if (name === "signing") { startSigning(); }
+  else { finish(name === "partial"); }
+}
+/** Simulates signing with a progress bar. */
+function startSigning() {
+  show("signing");
+  const todo = imgs.filter((m) => m.status !== "unsupported");
+  let i = 0;
+  const paint = () => {
+    $("sg-title").textContent = `Signing ${i + 1} of ${todo.length}…`;
+    $("sg-bar").style.width = (i / todo.length) * 100 + "%";
+    $("sg-list").innerHTML = todo.map((m, k) => `<div><span class="n">${m.name}</span><span class="st ${k < i ? "signed" : k === i ? "signing" : ""}">${k < i ? "Signed" : k === i ? "Signing…" : "Waiting"}</span></div>`).join("");
+  };
+  paint();
+  timer = setInterval(() => { i++; if (i >= todo.length) { clearInterval(timer); finish(false); } else paint(); }, 900);
+}
+/** Shows the result screen. */
+function finish(withError) {
+  imgs.forEach((m, k) => { if (m.status !== "unsupported") m.status = withError && k === 1 ? "error" : "signed"; });
+  const ok = imgs.filter((m) => m.status === "signed").length, bad = imgs.filter((m) => m.status === "error").length;
+  show("done"); mark(bad ? "partial" : "done");
+  $("dn-title").className = "sum" + (bad ? " warn" : "");
+  $("dn-title").textContent = bad ? `${ok} signed, ${bad} failed` : `All ${ok} images signed`;
+  $("dn-list").innerHTML = imgs.map((m) => `<div><span class="n">${m.name}</span><span class="st ${m.status}">${m.status === "signed" ? m.name.replace(/(\.\w+)$/, "-signed$1") : label(m)}</span></div>`).join("");
+  $("dn-note").textContent = `Saved in ${FOLDERS[folderIdx]}. Originals were not changed.`;
+}
+
+document.querySelectorAll(".states button").forEach((b) => (b.onclick = () => go(b.dataset.go)));
+$("bigdrop").onclick = () => go("editor");
+$("more").onclick = () => { imgs.push({ name: `photo-${imgs.length + 1}.jpg`, hue: (imgs.length * 57) % 360, status: "ready" }); list(); preview(); };
+$("clear").onclick = () => go("empty");
+$("choose").onclick = () => { folderIdx = (folderIdx + 1) % FOLDERS.length; $("outp").textContent = FOLDERS[folderIdx]; };
+$("sign").onclick = () => startSigning();
+$("sg-cancel").onclick = () => go("editor");
+$("dn-back").onclick = () => go("editor");
+$("dn-new").onclick = () => go("empty");
+$("dn-open").onclick = () => { $("dn-note").textContent = `(Mockup) Would open ${FOLDERS[folderIdx]} in Finder or Explorer.`; };
+["t", "o", "s", "r", "col"].forEach((id) => ($(id).oninput = preview));
+const big = $("bigdrop");
+["dragover", "dragenter"].forEach((e) => big.addEventListener(e, (ev) => { ev.preventDefault(); big.classList.add("over"); }));
+big.addEventListener("dragleave", () => big.classList.remove("over"));
+big.addEventListener("drop", (ev) => { ev.preventDefault(); go("editor"); });
+
+go("empty");
+</script>
+</body>
+</html>
