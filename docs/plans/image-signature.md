@@ -1,0 +1,39 @@
+# image-signature: plan
+
+Spec: `docs/specs/image-signature.md`. Mockup: `docs/specs/image-signature-mockup.html`.
+Work happens on branch `feat/app`, one commit per task; each commit ticks its own boxes.
+
+### Task 1: Scaffold
+- [ ] Add Fyne to `go.mod`, an empty window in `main.go`
+- [ ] `make format`, `make check`, `make test`, `make build` pass
+
+### Task 2: Signing engine (`internal/sign`)
+- [ ] Decode JPEG and PNG, draw centered rotated text with opacity, size (% of width), rotation, color
+- [ ] Encode back to the same format (JPEG quality 92)
+- [ ] Unit tests with generated images
+
+### Task 3: Output rules (`internal/sign`)
+- [ ] `<name>-signed.<ext>` in the output folder, folder created if missing
+- [ ] Never overwrite: add ` (2)`, ` (3)`; originals untouched
+- [ ] Unit tests
+
+### Task 4: Metadata (`internal/sign`)
+- [ ] XMP packet with author, source URL and rights
+- [ ] Insert into JPEG (APP1, EXIF kept) and PNG (iTXt)
+- [ ] Unit tests that read the packet back
+
+### Task 5: UI first screen and file intake (`internal/app`)
+- [ ] Full-window drop zone, click to choose, folder drop (not recursive)
+- [ ] Unsupported files flagged "Not supported"
+
+### Task 6: UI editor
+- [ ] Image list, live preview, signature and metadata fields, rotation, output folder, empty-text validation
+- [ ] Remembered settings (Fyne preferences)
+
+### Task 7: Signing run and result screens
+- [ ] Background worker, progress, Cancel
+- [ ] Done and done-with-errors screens, Open output folder
+
+### Task 8: Release
+- [ ] `make release` builds macOS, Windows and Linux with `fyne-cross` into `dist/`
+- [ ] README usage section
