@@ -99,8 +99,9 @@ jobs:
           else
             mkdir package
             tar -xf image-signature.tar.xz -C package
-            cp package/image-signature/usr/local/share/applications/image-signature.desktop .
-            cp package/image-signature/usr/local/share/pixmaps/image-signature.png .
+            find package -type f
+            cp "$(find package -name '*.desktop' | head -n 1)" image-signature.desktop
+            cp "$(find package -name '*.png' | head -n 1)" image-signature.png
             zip -q "${ZIP}" image-signature image-signature.desktop image-signature.png
           fi
 
